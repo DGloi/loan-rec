@@ -1,0 +1,41 @@
+# Workspace root: no package of its own. Each project (src/pipelines/*, src/webapps/*) has its own pyproject.toml;
+# uv keeps one lock file (uv.lock) here for all of them.
+[tool.uv.workspace]
+members = ["src/pipelines/*", "src/webapps/*"]
+
+# Shared dev tools, installed once for the whole workspace.
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "black>=24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.7",
+]
+
+# Shared style. Black formats; ruff only lints (ruff format is not used).
+# Pre-commit passes --config pyproject.toml to black so this file wins over project files.
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "S", "RUF"]
+ignore = ["E501"]  # line length is black's job
+
+[tool.ruff.lint.per-file-ignores]
+"src/**/tests/**" = ["S101"]  # assert is fine in tests
+
+# Shared type checking and tests for every project. CI and pre-commit run them from the repo root.
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.pytest.ini_options]
+# importlib mode: test folders need no __init__.py, and projects can reuse test file names
+addopts = "-ra --strict-markers --import-mode=importlib"
